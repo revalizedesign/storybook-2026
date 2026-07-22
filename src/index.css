@@ -142,10 +142,52 @@
   }
 }
 
+/* Storybook's preview stylesheet sets Nunito Sans directly on body, shadowing the html-level
+   font-sans; this must stay unlayered to outrank it. */
+body {
+  font-family: var(--font-sans);
+}
+
+/* Docs prose at GitHub reading scale — rem so it ignores the 14px body base that components use. */
 .sbdocs.sbdocs-content :where(p:not(.sb-anchor, .sb-unstyled, .sb-unstyled p)),
 .sbdocs.sbdocs-content :where(li:not(.sb-anchor, .sb-unstyled, .sb-unstyled li)) {
-  font-size: 1em;
+  font-size: 1rem;
   line-height: 1.5;
+}
+
+.sbdocs.sbdocs-content :where(h2:not(.sb-unstyled, .sb-unstyled h2)) {
+  border-bottom: 1px solid var(--border);
+  font-size: 1.5rem;
+  margin: 1.5rem 0 1rem;
+  padding-bottom: 0.3em;
+}
+
+.sbdocs.sbdocs-content :where(h3:not(.sb-unstyled, .sb-unstyled h3)) {
+  font-size: 1.25rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.sbdocs.sbdocs-content :where(h4:not(.sb-unstyled, .sb-unstyled h4)) {
+  font-size: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.sbdocs.sbdocs-content :where(blockquote:not(.sb-unstyled, .sb-unstyled blockquote)) {
+  border-left: 0.25em solid var(--border);
+  color: var(--muted-foreground);
+  padding: 0 1em;
+}
+
+.sbdocs.sbdocs-content :where(table:not(.sb-unstyled, .sb-unstyled table)) th,
+.sbdocs.sbdocs-content :where(table:not(.sb-unstyled, .sb-unstyled table)) td {
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.sbdocs.sbdocs-content :where(hr:not(.sb-unstyled, .sb-unstyled hr)) {
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0;
 }
 
 .sbdocs.sbdocs-content :where(p:not(.sb-anchor, .sb-unstyled, .sb-unstyled p)) code,

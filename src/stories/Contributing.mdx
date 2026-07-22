@@ -17,15 +17,17 @@ Review the <a href="?path=/docs/roadmap--docs">Roadmap</a> and <a href="?path=/d
 3. **Utility variants** — Use `Examples` for feature and stress tests beyond variant examples with a single story-level .json file, use `Candidates` for proposals, and use `Deprecated` for past iterations we decide to abandon.
 4. **Controls** — Add `argTypes` to expose the component’s props so the variant surface is explorable in the autodocs controls table.
 5. **Accessibility** — Pass the a11y addon check. Let the check enforce the rules, not prose.
-6. **Component files** — Avoid changes to `src/components/ui/` that will be overwritten by `shadcn add`.
+6. **Component files** — `src/components/ui/` is safe to modify.
+7. **Trigger composition** — Compose triggers with Base UI’s `render` prop, not Radix’s `asChild`.
 
 ## Redundancies to avoid
 
+- Storybook moves documentation from comments in code to descriptions in stories. A code comment is a confession you didn’t demonstrate it in a story. Exceptions: `eslint-disable`, `@ts-expect-error`.
 - Avoid documentation that duplicates what is already obvious and functional when clicking Show code, Controls, Accessibility, and the other addon tabs. If a reader can click it, prose restating it is noise.
 
 ## Design system principles
 
-As few options and permutations as possible — every option we don't offer increases adherence, strictness, and auditability.
+As few options and permutations as possible — every option we don’t offer increases adherence, strictness, and auditability.
 
 1. **Controls over stories** — Enum props (`variant`, `size`, `side`) belong in `argTypes` on Default. A story earns its place only when the markup changes (composition, icon, loading state), never when only a prop value changes.
 2. **No RTL stories** — RTL is a single system-level decision, not a per-component variant. Skip every RTL example in the shadcn docs.

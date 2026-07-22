@@ -841,6 +841,8 @@ const JulyRules = ({ rules }) => (
 
 function JulyWorkspace() {
   const ws = july.workspace
+  const [previewPage, setPreviewPage] = useState(ws.preview.pages[0])
+  const [previewRun, setPreviewRun] = useState(0)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-3 border-b p-4">
@@ -951,19 +953,69 @@ function JulyWorkspace() {
             </TableBody>
           </Table>
         </TabsContent>
-        <TabsContent value="preview" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h3 className="font-semibold">What just fired</h3>
-            <p className="text-muted-foreground">Live rule activity for the current configuration.</p>
-          </div>
-          {ws.preview.fired.map(f => (
-            <div key={f.text} className={`flex items-center gap-3 rounded-md border px-3 py-2 ${f.muted ? 'opacity-60' : ''}`}>
-              <Dot tone={f.sev ?? 'green'} />
-              <span className="flex-1">{f.text}</span>
-              <Fa name="arrow-right" className="text-muted-foreground" />
+        <TabsContent value="preview" className="flex flex-col gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold">Preview</h3>
+              <p className="text-muted-foreground">{ws.preview.desc}</p>
             </div>
-          ))}
-          <div className="rounded-md bg-muted/50 px-3 py-2 text-muted-foreground">{ws.preview.note}</div>
+            <div className="flex-1" />
+            <Button variant="outline" onClick={() => setPreviewRun(r => r + 1)}><Fa name="rotate-left" />Reset selections</Button>
+          </div>
+          <div className="flex items-start gap-6">
+            <nav id="preview-pages" className="flex w-52 shrink-0 flex-col gap-1">
+              {ws.preview.pages.map(p => (
+                <button key={p} onClick={() => setPreviewPage(p)} className={`rounded-md px-3 py-1.5 text-left ${p === previewPage ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{p}</button>
+              ))}
+            </nav>
+            <div key={previewRun} className="flex min-w-0 flex-1 flex-col gap-4">
+              <h4 className="font-semibold">{previewPage}</h4>
+              {previewPage === ws.preview.pages[0] ? (
+                <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                  {ws.preview.form.map(f => (
+                    <div key={f.name} className="flex flex-col gap-2">
+                      <Label>{f.name}</Label>
+                      {f.type === 'radio' ? (
+                        <RadioGroup>
+                          {f.options.map(o => (
+                            <div key={o} className="flex items-center gap-2">
+                              <RadioGroupItem id={o} value={o} />
+                              <Label htmlFor={o}>{o}</Label>
+                            </div>
+                          ))}
+                        </RadioGroup>
+                      ) : f.type === 'select' ? (
+                        <Select>
+                          <SelectTrigger className="w-full"><SelectValue placeholder="Select..." /></SelectTrigger>
+                          <SelectContent>{f.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                        </Select>
+                      ) : (
+                        <Input placeholder={`Enter ${f.name}`} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">Inputs for this page are staged in C1 but not recreated in this prototype.</p>
+              )}
+            </div>
+            <aside id="preview-fired" className="flex w-80 shrink-0 flex-col gap-2 rounded-lg border p-4">
+              <h4 className="font-semibold">What just fired</h4>
+              <p className="text-muted-foreground">Live rule activity for the current configuration</p>
+              <p className="text-muted-foreground">{ws.preview.fired.filter(f => !f.muted).length} of {ws.preview.fired.length} fired</p>
+              {ws.preview.fired.map(f => (
+                <div key={f.name} className={`flex items-center gap-3 rounded-md border px-3 py-2 ${f.muted ? 'opacity-60' : ''}`}>
+                  <Dot tone={f.muted ? 'gray' : 'green'} />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-mono">{f.name}</span>
+                    <span className="truncate text-muted-foreground">{f.sub}</span>
+                  </div>
+                  <Fa name="arrow-right" className="text-muted-foreground" />
+                </div>
+              ))}
+              <p className="text-muted-foreground">{ws.preview.note}</p>
+            </aside>
+          </div>
         </TabsContent>
         <TabsContent value="verify" className="flex flex-col gap-2">
           {ws.verify.map(t => (
@@ -1364,7 +1416,7 @@ export const AiAdminJuly = {
   parameters: {
     docs: {
       description: {
-        story: 'Recreation of the July 8–9 prototype screenshots ("Intelligence home" and "Aaa truck model workspace"): app shell nav, Set up Knowledge wizard, Knowledge context layers with block review, Catalog, Agent settings (concept), the Cyclo chat-first build flow (uses ChatPane pinned), and the full AI Model Builder workspace — Overview layouts + findings + graph, Files, Model tree/specs, Rules (procedural, relational matrix, query, formulas, loops), Results BOM, Preview "what just fired", Verify, Commit. All data in configureone-aiadmin-july.json; coverage tracked in the AI admin inventory page.',
+        story: 'Recreation of the July 8–9 prototype screenshots ("Intelligence home" and "Aaa truck model workspace"): app shell nav, Set up Knowledge wizard, Knowledge context layers with block review, Catalog, Agent settings (concept), the Cyclo chat-first build flow (uses ChatPane pinned), and the full AI Model Builder workspace — Overview layouts + findings + graph, Files, Model tree/specs, Rules (procedural, relational matrix, query, formulas, loops), Results BOM, Preview (vertical buyer-page list, staged Application and Chassis form, "what just fired" rail), Verify, Commit. All data in configureone-aiadmin-july.json; coverage tracked in the AI admin inventory page.',
       },
     },
   },

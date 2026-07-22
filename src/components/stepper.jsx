@@ -113,7 +113,7 @@ function StepperItem({ children, className, completed = false, disabled = false,
   )
 }
 
-function StepperTrigger({ asChild = false, children, className, tabIndex, ...props }) {
+function StepperTrigger({ children, className, tabIndex, ...props }) {
   const { state, isLoading } = useStepItem()
   const { stepper, registerTrigger, triggerNodes, focusNext, focusPrev, focusFirst, focusLast } = useStepper()
   const { step, isDisabled } = useStepItem()
@@ -138,10 +138,6 @@ function StepperTrigger({ asChild = false, children, className, tabIndex, ...pro
       case 'End': e.preventDefault(); focusLast(); break
       case 'Enter': case ' ': e.preventDefault(); stepper.goTo(step.id); break
     }
-  }
-
-  if (asChild) {
-    return <span data-slot="stepper-trigger" data-state={state} className={className}>{children}</span>
   }
 
   return (

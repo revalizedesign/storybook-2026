@@ -9,6 +9,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 `CLAUDE.md` at the project root defines rules for AI agents working in this repo. Claude Code automatically loads it at the start of every session. Any developer or agent contributing to this project should read it first.
 
 **Highlights:**
+- Storybook moves documentation from comments in code to descriptions in stories. A code comment is a confession you didn’t demonstrate it in a story
 - `ui/*` primitives are shadcn-managed — never modify them; compose new behavior in `src/components/` and not in story files unless a component calls a hook requiring a specific ancestor and isn’t reused elsewhere
 - Use Context7 MCP for current shadcn docs before implementing any shadcn pattern
 - Copy shadcn reference code verbatim first, verify it works, then make one focused change at a time
@@ -18,7 +19,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - Data belongs in JSON files, not hardcoded in JSX
 - Sort object keys and CSS properties alphabetically
 - One AppShell — extend it, never fork a parallel shell or layout wrapper
-- Document component behavior and rationale in the story’s `docs.description`, not as code comments
+- A Writing style section shows preferred phrasing as X-is-better-than-Y comparisons for any copy an agent authors
 
 ## DESIGN.md
 

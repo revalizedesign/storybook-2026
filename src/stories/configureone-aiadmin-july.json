@@ -307,18 +307,39 @@
       "types": ["All types", "Select / menu", "Radio", "Checkbox", "Text", "Slider / spinner", "Display / product", "Hidden"]
     },
     "preview": {
+      "desc": "Configure the staged spec to see how rules + BOM logic would behave for a buyer. Nothing is pushed to C1 from this tab.",
       "fired": [
-        { "muted": true, "text": "Body-width warning fires at >102\"" },
-        { "text": "Set Deck Height 30\" — copied from chassis attribute" },
-        { "text": "Walkramp query — 26 of 44 pass" },
-        { "text": "Liftgate asked because chassis ≠ NA" },
-        { "sev": "amber", "text": "Relational coverage miss — \"Not Applicable\" has no default" },
-        { "sev": "red", "text": "Track collision check disabled" },
-        { "sev": "amber", "text": "Height 85 — no side door (BOM boundary gap)" },
-        { "muted": true, "text": "3D construction path — paint & rear door not asked" },
-        { "sev": "amber", "text": "Query condition 7 (max angle) paused" }
+        { "muted": true, "name": "LI_WARN_BODY_WIDTH_OVER_102", "sub": "IF was false: BODY_WIDTH > \"102\"" },
+        { "muted": true, "name": "LI_SUGGEST_FRP", "sub": "IF was false: INTERIOR_CONSTRUCTION_1 = \"FRP\"" },
+        { "name": "LI_SET_DECK_HEIGHT", "sub": "SV: DECK_HEIGHT := \"CHASSIS_MODEL\"" },
+        { "name": "LI_SET_MAX_PLATFORM_WIDTH", "sub": "SV: MAXIMUM_PLATFORM_WIDTH := \"CHASSIS_MODEL\"" },
+        { "name": "LI_ASK_LIFTGATE_WHEN_CHASSIS", "sub": "BI: asked LIFTGATE" },
+        { "name": "LI_ASK_SEATING_JUMP", "sub": "BI: asked SEATING_JUMP" },
+        { "name": "LI_SET_GASKET_FROM_REAR_DOOR", "sub": "SV: GASKET_MATERIAL := \"REAR_DOOR\"" },
+        { "muted": true, "name": "LI_WARN_LIGHTING_AMPS", "sub": "IF was false: SHOW_RT2D = \"YES\"" },
+        { "name": "__autochain_lg_1__", "sub": "LG: invoke Track Row Logic" },
+        { "name": "LI_ASK_TRACK_TYPE", "sub": "BI: asked TRACK_TYPE" }
       ],
-      "note": "Reviewer overlay — buyers never see this panel. Click any entry to open the rule it describes. The seeded defects are reproducible here."
+      "form": [
+        { "name": "PROGRAM", "options": ["CUSTOM", "FAST_SHIP"], "type": "radio" },
+        { "name": "VAN_APPLICATION", "options": ["DRY_FREIGHT", "REFRIGERATED", "UTILITY"], "type": "select" },
+        { "name": "CITY_OF_USE", "options": ["RURAL", "SUBURBAN", "URBAN"], "type": "select" },
+        { "name": "CHASSIS_MFR", "options": ["FORD", "FREIGHTLINER", "HINO", "INTERNATIONAL"], "type": "select" },
+        { "name": "CHASSIS_MODEL", "options": ["E-350", "E-450", "F-59", "MT45"], "type": "select" },
+        { "name": "WHEELBASE", "options": ["138", "158", "176", "190"], "type": "select" },
+        { "name": "AXLE", "options": ["SINGLE", "TANDEM"], "type": "select" },
+        { "name": "FIND_SIMILAR", "type": "input" },
+        { "name": "BODY_PREVIEW_PAGE_1_NEW", "type": "input" },
+        { "name": "BODY_WIDTH", "options": ["96", "102"], "type": "select" }
+      ],
+      "note": "Reviewer overlay — buyers never see this panel. Click any entry to open the rule it describes.",
+      "pages": [
+        "Application and Chassis", "Walkramp", "Seating", "Exterior Lighting", "Interior Accessories",
+        "Side Roll-up Doors", "Roof", "Track Locations", "Side Roll-up Doors - old", "Side Roll-up Door",
+        "Options", "Special Notes", "Body Side Space", "Liftgate", "Hidden Not Asked", "Construction",
+        "Rear Bumper", "Hood and Front", "Driver Door", "Passenger Door", "Side Door", "Wall",
+        "Liftgate System Info", "ID Code"
+      ]
     },
     "product": { "build": "Draft build 4", "meta": "Built by agent · 2 source files · staged, not committed", "name": "AAA Freight Truck" },
     "results": {

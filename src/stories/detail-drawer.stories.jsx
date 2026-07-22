@@ -28,7 +28,7 @@ export const Candidates = {
   render: () => (
     <div className="flex gap-4">
       <Sheet>
-        <SheetTrigger asChild><Button variant="outline">Jonathan — product detail</Button></SheetTrigger>
+        <SheetTrigger render={<Button variant="outline" />}>Jonathan — product detail</SheetTrigger>
         <SheetContent className="w-[28rem] sm:max-w-md">
           <SheetHeader>
             <SheetTitle>Hydro-Pro Series</SheetTitle>

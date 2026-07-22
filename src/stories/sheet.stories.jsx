@@ -11,7 +11,7 @@ export default {
 export const Default = {
   render: () => (
     <Sheet>
-      <SheetTrigger asChild><Button variant="outline">Open Sheet</Button></SheetTrigger>
+      <SheetTrigger render={<Button variant="outline" />}>Open Sheet</SheetTrigger>
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Sheet Title</SheetTitle>
