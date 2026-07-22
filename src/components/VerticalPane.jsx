@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils'
 function EllipsisMenu({ items }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-7" aria-label="Menu"><Fa name="ellipsis" /></Button>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-7" aria-label="Menu" />}>
+        <Fa name="ellipsis" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto">
         {items.map((item, i) => (

@@ -3,7 +3,7 @@ import { create } from 'storybook/theming/create'
 
 const theme = create({
   base: 'light',
-  fontBase: 'system-ui, sans-serif',
+  fontBase: "'Inter Variable', sans-serif",
   fontCode: 'monospace',
 })
 

@@ -1,0 +1,85 @@
+{
+  "desc": "Every finding routes to the view that proves it.",
+  "findings": [
+    {
+      "desc": "The ProductAttributes/InputAttributes matrix carries roughly two dozen columns named \"test\", \"Test\", \"dummy\", an empty-name column, and glass-industry columns (strGlassType, Cill Finish, etc.) that don't belong to this truck product. These look like scratch/legacy columns and were not staged as attributes.",
+      "duration": 3400,
+      "fix": "Drop the placeholder and glass-industry columns from the staged spec, keeping the 78 genuine truck-body attributes.",
+      "outcome": "review",
+      "route": "Model → Tree",
+      "title": "~24 attribute columns literally named \"test\" / placeholder"
+    },
+    {
+      "desc": "REAR_BUMPER is typed ATTRIBUTE_DISPLAY, the C1 input type whose values are narrowed by an Input Filter, but no filter targets it, so the buyer sees its full catalog regardless of what they configured.",
+      "duration": 1800,
+      "fix": "Add an input filter for REAR_BUMPER (add_input_filter), or re-type it if it was never meant to be filtered.",
+      "outcome": "fixed",
+      "route": "Rules → Relational",
+      "title": "\"REAR_BUMPER\" is an Attribute Display input with no filter"
+    },
+    {
+      "desc": "REAR_BUMPER_1 is typed ATTRIBUTE_DISPLAY, the C1 input type whose values are narrowed by an Input Filter, but no filter targets it, so the buyer sees its full catalog regardless of what they configured.",
+      "duration": 2100,
+      "fix": "Add an input filter for REAR_BUMPER_1 (add_input_filter), or re-type it if it was never meant to be filtered.",
+      "outcome": "fixed",
+      "route": "Rules → Relational",
+      "title": "\"REAR_BUMPER_1\" is an Attribute Display input with no filter"
+    },
+    {
+      "desc": "equations[0].expression references EXTERIOR_LIGHTING_TOTAL_AMPS before any rule sets it, so the amperage warning can't evaluate on a fresh configuration.",
+      "duration": 2600,
+      "fix": "Reorder the logic group so the total-amps equation runs before the warning rule that reads it.",
+      "outcome": "fixed",
+      "route": "Rules → Formulas",
+      "title": "Pre-flight reference violation in equations[0]"
+    },
+    {
+      "desc": "The warning rule's IF tests SHOW_RT2D = \"YES\", a display toggle, so it fires on visibility instead of the amp total it is meant to police.",
+      "duration": 2900,
+      "fix": "Re-gate the rule on EXTERIOR_LIGHTING_TOTAL_AMPS crossing the documented limit.",
+      "outcome": "review",
+      "route": "Rules → Procedural",
+      "title": "Amperage warning is gated by SHOW_RT2D, not an amperage threshold"
+    },
+    {
+      "desc": "The collision check logic group is authored but nothing invokes it, so track layouts commit without validation.",
+      "duration": 3100,
+      "fix": "Invoke the check from Track Row Logic (__autochain_lg_1__) after each row is placed.",
+      "outcome": "review",
+      "route": "Rules → Loops",
+      "title": "Track collision checks exist but are never invoked"
+    },
+    {
+      "desc": "The wheelbase grid has no row for driver value \"Not Applicable\", so those configurations fall through with no wheelbase set.",
+      "duration": 1500,
+      "fix": "Add a default row so \"Not Applicable\" resolves to the base wheelbase.",
+      "outcome": "fixed",
+      "route": "Rules → Relational",
+      "title": "Relational rule: \"Not Applicable\" has no default wheelbase"
+    },
+    {
+      "desc": "The walkramp query runs with its max-angle condition disabled, so 18 of 44 candidate ramps pass that should not.",
+      "duration": 2300,
+      "fix": "Re-enable condition 7 and re-run the query against the staged catalog.",
+      "outcome": "fixed",
+      "route": "Rules → Query",
+      "title": "Query condition 7 (max angle) is paused"
+    },
+    {
+      "desc": "The formula named Body Weight multiplies paint area by coat count, a paint-weight calculation, so anything reading body weight gets paint weight.",
+      "duration": 2000,
+      "fix": "Rename the formula to Paint Weight and point BODY_WEIGHT consumers at the correct equation.",
+      "outcome": "fixed",
+      "route": "Rules → Formulas",
+      "title": "Formula \"Body Weight\" computes paint weight"
+    },
+    {
+      "desc": "The door frame bracket series runs DFB-0041 through DFB-0045, but the BOM references five-digit DFB-00044, which does not exist in the item master.",
+      "duration": 1200,
+      "fix": "Point the BOM line at DFB-0044 and re-check the bracket quantity spec.",
+      "outcome": "fixed",
+      "route": "Results → BOM",
+      "title": "Part number anomaly: DFB-00044 in a four-digit series"
+    }
+  ]
+}

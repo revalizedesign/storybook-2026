@@ -13,7 +13,12 @@
 - Sort object keys and CSS properties alphabetically.
 - There is one AppShell. Do not create alternative shells, frames, or layout wrappers. Extend AppShell when needed.
 - Do not define reusable components inside story files. Components belong in `src/components/`. Exception: a component that must call a hook requiring a specific ancestor (context, provider) may be defined locally in the story file if it isn't reusable elsewhere — match existing local helpers like `TeamSwitcher`/`NavUser` in `products-configureone.stories.jsx`.
-- Document component behavior, rationale, and conventions (like "why this prop exists") in the Storybook story's `parameters.docs.description.component`, not as code comments in the component file. This is a Storybook-first design system — comments belong only on genuinely non-obvious implementation details, not on anything a reader would look up in Storybook.
+- Commentary lives in Storybook stories (`parameters.docs.description`), not as code comments. This is a Storybook-first design system; a comment is invisible to the design team, so behavior, rationale, and conventions all go in the story.
+
+# Writing style
+
+- “Developer note: AppShell should already give you TooltipProvider so no need to add one.” is better than “Don't add a TooltipProvider — AppShell already provides one.” because it avoids a non-functional em-dash, avoids incorrect apostrophes, and clarifies intended audience and scope while sounding much more natural.
+- “Not the only way to reach required information because it only appears on hover or focus.” is better than “Never the only way to reach required information.” because it avoids absolutes like “always” or “never” which perform poorly in context and prompts.
 
 # Design
 

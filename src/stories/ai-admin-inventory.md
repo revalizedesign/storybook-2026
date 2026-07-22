@@ -82,8 +82,11 @@ Compiled from 56 screenshots in `~/Desktop/Revalize` (33 from July 8, 23 from Ju
 
 #### ✅ Preview tab
 
-- **What just fired** — live rule-activity rows with status dots + deep-links (warnings, set-value, query pass counts, coverage misses, disabled checks, boundary gaps, paused conditions)
-- **Reviewer overlay note** — "buyers never see this panel", seeded defects reproducible
+- **Header** — staged-spec explainer ("nothing is pushed to C1 from this tab"), Reset selections
+- **Buyer page list** — all 24 configuration pages as a vertical list (names only, no page numbers), selected page highlighted
+- **Staged form** — Application and Chassis inputs (PROGRAM radio, chassis/wheelbase/axle selects, FIND_SIMILAR and BODY_PREVIEW text inputs)
+- **What just fired rail** — fired count, rule-ID rows (LI_WARN / LI_SET / LI_ASK / autochain) with condition or set-value subtext, gray dot when the IF was false, deep-link arrows
+- **Reviewer overlay note** — "buyers never see this panel", click any entry to open its rule
 
 #### ✅ Verify / Commit tabs
 
