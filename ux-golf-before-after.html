@@ -1,0 +1,765 @@
+<title>AI Seller Density Fixes</title>
+
+<style>
+  :root {
+    --paper: #eef0ec;
+    --surface: #ffffff;
+    --surface-2: #f6f8f5;
+    --ink: #171a18;
+    --ink-2: #5c635e;
+    --ink-3: #878e88;
+    --rule: #d6dbd4;
+    --rule-2: #e6eae4;
+    --mark: #b23a26;
+    --mark-soft: #f2ded9;
+    --keep: #2c6a59;
+    --keep-soft: #dbeae4;
+    --trust-fg: #2f6b4f;
+    --trust-bg: #e4f0e8;
+    --scan-fg: #2b5a8a;
+    --scan-bg: #e2ecf6;
+    --confirm-fg: #8a5a12;
+    --confirm-bg: #f8ecd6;
+    --call-fg: #a33b30;
+    --call-bg: #f8e2de;
+    --src-fg: #3c5f8a;
+    --src-bg: #e8eef6;
+    --brand: #3b4fd0;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #131614;
+      --surface: #1c201d;
+      --surface-2: #232823;
+      --ink: #e8ebe7;
+      --ink-2: #9aa39c;
+      --ink-3: #79827b;
+      --rule: #2f352f;
+      --rule-2: #262b26;
+      --mark: #e0755f;
+      --mark-soft: #3a2520;
+      --keep: #6cc0a4;
+      --keep-soft: #1e332c;
+      --trust-fg: #7fc39a;
+      --trust-bg: #1e2f26;
+      --scan-fg: #85b3dd;
+      --scan-bg: #1d2833;
+      --confirm-fg: #d9a960;
+      --confirm-bg: #332920;
+      --call-fg: #e08a7c;
+      --call-bg: #35231f;
+      --src-fg: #8fb0d6;
+      --src-bg: #1f2731;
+      --brand: #8c98ee;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #131614;
+    --surface: #1c201d;
+    --surface-2: #232823;
+    --ink: #e8ebe7;
+    --ink-2: #9aa39c;
+    --ink-3: #79827b;
+    --rule: #2f352f;
+    --rule-2: #262b26;
+    --mark: #e0755f;
+    --mark-soft: #3a2520;
+    --keep: #6cc0a4;
+    --keep-soft: #1e332c;
+    --trust-fg: #7fc39a;
+    --trust-bg: #1e2f26;
+    --scan-fg: #85b3dd;
+    --scan-bg: #1d2833;
+    --confirm-fg: #d9a960;
+    --confirm-bg: #332920;
+    --call-fg: #e08a7c;
+    --call-bg: #35231f;
+    --src-fg: #8fb0d6;
+    --src-bg: #1f2731;
+    --brand: #8c98ee;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    line-height: 1.55;
+    margin: 0;
+    padding: 0 24px 96px;
+  }
+
+  .wrap { margin: 0 auto; max-width: 1180px; }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: space-between;
+    padding: 56px 0 20px;
+  }
+
+  .masthead h1 {
+    font-family: var(--font-mono);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .masthead p {
+    color: var(--ink-2);
+    margin: 8px 0 0;
+    max-width: 62ch;
+  }
+
+  .meta {
+    color: var(--ink-2);
+    display: grid;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    gap: 3px 14px;
+    grid-template-columns: auto auto;
+    height: fit-content;
+  }
+
+  .meta dt { color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .meta dd { font-variant-numeric: tabular-nums; margin: 0; }
+
+  /* ---------- headline scoreboard ---------- */
+
+  .scoreboard {
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    padding: 28px 0;
+  }
+
+  .score { display: flex; flex-direction: column; gap: 2px; }
+
+  .score-label {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .score-value {
+    align-items: baseline;
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-variant-numeric: tabular-nums;
+    gap: 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .from { color: var(--mark); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .arrow { color: var(--ink-3); font-size: 16px; }
+  .to { color: var(--keep); }
+
+  .toggle {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    gap: 9px;
+    margin-left: auto;
+    padding: 9px 13px;
+    user-select: none;
+  }
+
+  .toggle:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .toggle input { accent-color: var(--mark); margin: 0; }
+
+  /* ---------- fix sections ---------- */
+
+  .fix { padding: 56px 0 0; }
+
+  .fix-head {
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    gap: 4px 20px;
+    grid-template-columns: 44px 1fr;
+    padding-bottom: 18px;
+  }
+
+  .fix-num {
+    color: var(--mark);
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    grid-row: span 2;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .fix-head h2 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .fix-head p { color: var(--ink-2); margin: 0; max-width: 68ch; }
+
+  .pair {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 24px;
+  }
+
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule-2);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 11px 14px;
+  }
+
+  .panel-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .panel.before .panel-tag { color: var(--mark); }
+  .panel.after .panel-tag { color: var(--keep); }
+  .panel.before { border-top: 3px solid var(--mark); }
+  .panel.after { border-top: 3px solid var(--keep); }
+
+  .tally {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tally b { font-size: 15px; font-weight: 600; }
+  .panel.before .tally b { color: var(--mark); }
+  .panel.after .tally b { color: var(--keep); }
+  .tally span { color: var(--ink-3); }
+
+  .panel-body { flex: 1; overflow-x: auto; padding: 14px; }
+
+  .note {
+    border-top: 1px dashed var(--rule);
+    color: var(--ink-2);
+    font-size: 13px;
+    margin-top: auto;
+    padding: 11px 14px;
+  }
+
+  .note b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- mock product UI ---------- */
+
+  .mock { font-size: 12px; min-width: 380px; }
+
+  .mock-title {
+    align-items: baseline;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .mock-title strong { font-size: 13px; font-weight: 600; }
+  .mock-title em { color: var(--ink-3); font-size: 11px; font-style: normal; font-variant-numeric: tabular-nums; }
+
+  table.req { border-collapse: collapse; width: 100%; }
+
+  table.req th {
+    border-bottom: 1px solid var(--rule-2);
+    color: var(--ink-3);
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    padding: 0 8px 6px 0;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  table.req td {
+    border-bottom: 1px solid var(--rule-2);
+    padding: 7px 8px 7px 0;
+    vertical-align: top;
+  }
+
+  table.req tr:last-child td { border-bottom: 0; }
+  .rid { color: var(--ink-2); font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+  .rtext { color: var(--ink); }
+  .col-narrow { width: 1%; white-space: nowrap; }
+
+  tr.flagged { background: var(--confirm-bg); }
+  tr.flagged .rtext { font-weight: 600; }
+
+  .chip {
+    border-radius: 3px;
+    display: inline-block;
+    font-size: 10px;
+    line-height: 1.7;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .chip + .chip { margin-left: 4px; }
+  .c-trust { background: var(--trust-bg); color: var(--trust-fg); }
+  .c-scan { background: var(--scan-bg); color: var(--scan-fg); }
+  .c-confirm { background: var(--confirm-bg); color: var(--confirm-fg); }
+  .c-call { background: var(--call-bg); color: var(--call-fg); }
+  .c-src { background: var(--src-bg); color: var(--src-fg); }
+
+  .legend {
+    border-top: 1px solid var(--rule-2);
+    color: var(--ink-3);
+    font-size: 10px;
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+
+  .legend-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+
+  .quiet-src {
+    color: var(--ink-3);
+    cursor: help;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+  }
+
+  /* ---------- mock chat rail ---------- */
+
+  .rail { display: flex; flex-direction: column; gap: 9px; min-width: 300px; }
+
+  .rail-msg { color: var(--ink-2); font-size: 12px; padding-left: 16px; position: relative; }
+  .rail-msg::before { color: var(--brand); content: "✳"; left: 0; position: absolute; }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 10px;
+  }
+
+  .card-head { align-items: center; display: flex; gap: 6px; margin-bottom: 6px; }
+  .card-head .rid { font-size: 10px; font-weight: 600; }
+  .card p { margin: 0 0 9px; }
+
+  .proposal {
+    background: var(--surface);
+    border: 1px solid var(--rule-2);
+    border-radius: 3px;
+    font-size: 11px;
+    margin-bottom: 9px;
+    padding: 8px;
+  }
+
+  .btn-row { display: flex; gap: 6px; }
+
+  .btn {
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    border-radius: 3px;
+    color: #fff;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 5px 11px;
+  }
+
+  .btn.ghost { background: transparent; border-color: var(--rule); color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
+  .ledger {
+    border-left: 2px solid var(--keep);
+    color: var(--ink-2);
+    font-size: 11px;
+    padding: 3px 0 3px 9px;
+  }
+
+  .ledger b { color: var(--ink); font-family: var(--font-mono); font-weight: 600; }
+
+  .dup-flag {
+    background: var(--mark-soft);
+    border-radius: 2px;
+    color: var(--mark);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+
+  /* ---------- affordance marking ---------- */
+
+  .aff { position: relative; }
+
+  body.marked .aff {
+    box-shadow: 0 0 0 1.5px var(--mark);
+    border-radius: 3px;
+  }
+
+  body.marked tr.aff-row > td:first-child { box-shadow: inset 2px 0 0 var(--mark); }
+
+  /* ---------- closing ---------- */
+
+  .closing {
+    border-top: 2px solid var(--ink);
+    display: grid;
+    gap: 28px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    margin-top: 64px;
+    padding-top: 24px;
+  }
+
+  .closing h3 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    margin: 0 0 7px;
+    text-transform: uppercase;
+  }
+
+  .closing p { color: var(--ink-2); font-size: 13px; margin: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel, .chip, .aff { transition: box-shadow 0.15s ease; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <h1>Three density fixes</h1>
+      <p>
+        The top three recommendations from the AI Seller UX audit, applied to the
+        Meridian Flow Systems requirement set — the screen that scores worst in the
+        product. Every panel is scored by the same rule as the audit: one point per
+        element competing for attention.
+      </p>
+    </div>
+    <dl class="meta">
+      <dt>Screen</dt><dd>Direct · requirements · 13 of 13</dd>
+      <dt>Domain</dt><dd>D4 · configuration</dd>
+      <dt>Par</dt><dd>24</dd>
+      <dt>Source</dt><dd>Demo capture, 27 Jul 2026</dd>
+    </dl>
+  </header>
+
+  <section class="scoreboard">
+    <div class="score">
+      <span class="score-label">Screen count</span>
+      <span class="score-value"><span class="from">48</span><span class="arrow">→</span><span class="to">20</span></span>
+    </div>
+    <div class="score">
+      <span class="score-label">UGI vs. par 24</span>
+      <span class="score-value"><span class="from">40</span><span class="arrow">→</span><span class="to">100</span></span>
+    </div>
+    <div class="score">
+      <span class="score-label">Band</span>
+      <span class="score-value" style="font-size:17px"><span class="from">Strained</span><span class="arrow">→</span><span class="to">Exemplary</span></span>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="mark-toggle">
+      Outline what's counted
+    </label>
+  </section>
+
+  <!-- ============ FIX 1 ============ -->
+  <section class="fix">
+    <div class="fix-head">
+      <span class="fix-num">1</span>
+      <h2>Cut the confidence vocabulary from four terms to two</h2>
+      <p>
+        <em>Trust · Scan · Confirm · Your call</em> is four words for one axis, printed on
+        every row — but eleven of thirteen rows say “no action, carry on,” which silence
+        already says. Chip only the rows that need a person. The legend disappears with them,
+        because a legend is a tax paid on every screen for a vocabulary nobody can hold in memory.
+      </p>
+    </div>
+
+    <div class="pair">
+      <article class="panel before">
+        <div class="panel-head">
+          <span class="panel-tag">Before</span>
+          <span class="tally"><b>17</b> <span>affordances</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="mock">
+            <div class="mock-title"><strong>Extracted requirement set</strong><em>13 of 13</em></div>
+            <table class="req">
+              <tr><th>ID</th><th>Requirement</th><th class="col-narrow">Confidence</th></tr>
+              <tr><td class="rid">REQ-01</td><td class="rtext">Qty 2 identical pumps, CIP supply duty</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-02</td><td class="rtext">Duty point 220 GPM @ 165 ft TDH</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-03</td><td class="rtext">Fluids: water; 2% NaOH to 175°F</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-04</td><td class="rtext">All wetted parts 316L SS minimum</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-05</td><td class="rtext">Food-grade service; 3-A preferred</td><td class="col-narrow"><span class="chip c-scan aff">Scan</span></td></tr>
+              <tr class="flagged"><td class="rid">REQ-06</td><td class="rtext">Single mechanical seal, thermal-cycling capable</td><td class="col-narrow"><span class="chip c-confirm aff">Confirm</span></td></tr>
+              <tr><td class="rid">REQ-07</td><td class="rtext">460V/3/60 premium-efficiency TEFC motor</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-08</td><td class="rtext">Hydraulic efficiency ≥ 74% at duty point</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-09</td><td class="rtext">3" suction / 2" discharge; Tri-Clamp</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-10</td><td class="rtext">Common 304 SS baseplate, adjustable feet</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-11</td><td class="rtext">Docs: curve, seal support plan, material certs</td><td class="col-narrow"><span class="chip c-trust aff">Trust</span></td></tr>
+              <tr><td class="rid">REQ-12</td><td class="rtext">Lead time ≤ 8 weeks ARO, FOB origin</td><td class="col-narrow"><span class="chip c-scan aff">Scan</span></td></tr>
+              <tr class="flagged"><td class="rid">REQ-13</td><td class="rtext">Address competitor seal failures</td><td class="col-narrow"><span class="chip c-call aff">Your call</span></td></tr>
+            </table>
+            <div class="legend">
+              <div class="legend-chips">
+                <span class="chip c-trust aff">Trust</span><span class="chip c-scan aff">Scan</span><span class="chip c-confirm aff">Confirm</span><span class="chip c-call aff">Your call</span>
+              </div>
+              Your call = human decision required · Confirm = AI proposes, you confirm · Scan = worth a look · Trust = high confidence, spot-check.
+            </div>
+          </div>
+        </div>
+        <p class="note">Thirteen chips and a four-term legend to communicate <b>two</b> decisions.</p>
+      </article>
+
+      <article class="panel after">
+        <div class="panel-head">
+          <span class="panel-tag">After</span>
+          <span class="tally"><b>2</b> <span>affordances</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="mock">
+            <div class="mock-title"><strong>Extracted requirement set</strong><em>13 of 13 · 2 need you</em></div>
+            <table class="req">
+              <tr><th>ID</th><th>Requirement</th><th class="col-narrow">Status</th></tr>
+              <tr><td class="rid">REQ-01</td><td class="rtext">Qty 2 identical pumps, CIP supply duty</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-02</td><td class="rtext">Duty point 220 GPM @ 165 ft TDH</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-03</td><td class="rtext">Fluids: water; 2% NaOH to 175°F</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-04</td><td class="rtext">All wetted parts 316L SS minimum</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-05</td><td class="rtext">Food-grade service; 3-A preferred</td><td class="col-narrow"></td></tr>
+              <tr class="flagged"><td class="rid">REQ-06</td><td class="rtext">Single mechanical seal, thermal-cycling capable</td><td class="col-narrow"><span class="chip c-confirm aff">Confirm</span></td></tr>
+              <tr><td class="rid">REQ-07</td><td class="rtext">460V/3/60 premium-efficiency TEFC motor</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-08</td><td class="rtext">Hydraulic efficiency ≥ 74% at duty point</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-09</td><td class="rtext">3" suction / 2" discharge; Tri-Clamp</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-10</td><td class="rtext">Common 304 SS baseplate, adjustable feet</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-11</td><td class="rtext">Docs: curve, seal support plan, material certs</td><td class="col-narrow"></td></tr>
+              <tr><td class="rid">REQ-12</td><td class="rtext">Lead time ≤ 8 weeks ARO, FOB origin</td><td class="col-narrow"></td></tr>
+              <tr class="flagged"><td class="rid">REQ-13</td><td class="rtext">Address competitor seal failures</td><td class="col-narrow"><span class="chip c-call aff">Your call</span></td></tr>
+            </table>
+            <div class="legend">
+              Unmarked rows are high-confidence and need nothing from you. <em>Scan</em> and <em>Trust</em>
+              remain distinguishable in the audit trail.
+            </div>
+          </div>
+        </div>
+        <p class="note">Two chips. The eye lands on <b>REQ-06</b> and <b>REQ-13</b> without reading a word.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ FIX 2 ============ -->
+  <section class="fix">
+    <div class="fix-head">
+      <span class="fix-num">2</span>
+      <h2>Make the rail a queue of one, not a log of everything</h2>
+      <p>
+        In the capture, the REQ-06 proposal card renders <em>twice</em> — two live
+        Confirm / Adjust pairs for one decision — while REQ-13's buttons stay lit after
+        resolution and the table offers its own competing <em>Resolve</em>. Show one open
+        decision; collapse the settled ones to a ledger line. A queue that empties is
+        legible; a log that grows is not.
+      </p>
+    </div>
+
+    <div class="pair">
+      <article class="panel before">
+        <div class="panel-head">
+          <span class="panel-tag">Before</span>
+          <span class="tally"><b>8</b> <span>approval affordances</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="rail">
+            <p class="dup-flag">Observed defect — the same card, rendered twice</p>
+            <div class="card">
+              <div class="card-head"><span class="rid">REQ-06</span><span class="chip c-confirm">Confirm</span></div>
+              <p>Single mechanical seal, thermal-cycling capable; vendor states flush plan</p>
+              <div class="proposal"><b>My proposal:</b> Dual-material bellows seal + Plan 32 external flush, given the competitor's cycling failures.</div>
+              <div class="btn-row"><button class="btn aff">Confirm proposal</button><button class="btn ghost aff">Adjust…</button></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="rid">REQ-06</span><span class="chip c-confirm">Confirm</span></div>
+              <p>Single mechanical seal, thermal-cycling capable; vendor states flush plan</p>
+              <div class="proposal"><b>My proposal:</b> Dual-material bellows seal + Plan 32 external flush, given the competitor's cycling failures.</div>
+              <div class="btn-row"><button class="btn aff">Confirm proposal</button><button class="btn ghost aff">Adjust…</button></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="rid">REQ-13</span><span class="chip c-call">Your call</span></div>
+              <p>Not a spec — a proposal-content requirement. How should the proposal address the competitor seal failures?</p>
+              <div class="btn-row" style="flex-direction:column">
+                <button class="btn aff">Include a seal-failure mitigation paragraph in the quote notes</button>
+                <button class="btn ghost aff">Handle it in a cover letter outside the quote</button>
+              </div>
+            </div>
+            <p class="rail-msg">…and the table repeats both decisions with its own <b>Resolve</b> buttons on REQ-06 and REQ-13.</p>
+            <div class="btn-row"><button class="btn ghost aff">Resolve</button><button class="btn ghost aff">Resolve</button></div>
+          </div>
+        </div>
+        <p class="note">Two decisions, presented <b>eight</b> ways, three of them stale.</p>
+      </article>
+
+      <article class="panel after">
+        <div class="panel-head">
+          <span class="panel-tag">After</span>
+          <span class="tally"><b>2</b> <span>approval affordances</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="rail">
+            <p class="rail-msg">13 requirements extracted. Two need you — I'll walk them one at a time.</p>
+            <div class="ledger"><b>REQ-06</b> — Dual-material bellows seal + Plan 32 external flush. Confirmed by Dana.</div>
+            <div class="card">
+              <div class="card-head"><span class="rid">REQ-13</span><span class="chip c-call">Your call</span><span style="color:var(--ink-3);font-size:10px;margin-left:auto">1 of 1 remaining</span></div>
+              <p>Not a spec — a proposal-content requirement. How should the proposal address the competitor seal failures?</p>
+              <div class="btn-row" style="flex-direction:column">
+                <button class="btn aff">Include a mitigation paragraph in the quote notes</button>
+                <button class="btn ghost aff">Handle it in a cover letter outside the quote</button>
+              </div>
+            </div>
+            <p class="rail-msg" style="color:var(--ink-3)">The table highlights REQ-13's row but offers no second button — the decision lives in one place.</p>
+          </div>
+        </div>
+        <p class="note">One open decision, one settled line, and a visible <b>1 of 1 remaining</b>.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ FIX 3 ============ -->
+  <section class="fix">
+    <div class="fix-head">
+      <span class="fix-num">3</span>
+      <h2>Demote source chips to one quiet marker per row</h2>
+      <p>
+        Fifteen blue chips carry provenance on a screen where provenance is never the
+        question being asked. Traceability is an audit-time need, not a scan-time one — so
+        let the requirement ID itself be the affordance, and keep every excerpt one
+        interaction away. Nothing is hidden; it just stops shouting.
+      </p>
+    </div>
+
+    <div class="pair">
+      <article class="panel before">
+        <div class="panel-head">
+          <span class="panel-tag">Before</span>
+          <span class="tally"><b>15</b> <span>source chips</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="mock">
+            <table class="req">
+              <tr><th>ID</th><th>Requirement</th><th class="col-narrow">Source</th></tr>
+              <tr><td class="rid">REQ-01</td><td class="rtext">Qty 2 identical pumps, CIP supply duty</td><td class="col-narrow"><span class="chip c-src aff">Scope</span><span class="chip c-src aff">R1</span></td></tr>
+              <tr><td class="rid">REQ-02</td><td class="rtext">Duty point 220 GPM @ 165 ft TDH</td><td class="col-narrow"><span class="chip c-src aff">R1</span></td></tr>
+              <tr><td class="rid">REQ-03</td><td class="rtext">Fluids: water; 2% NaOH to 175°F</td><td class="col-narrow"><span class="chip c-src aff">R2</span></td></tr>
+              <tr><td class="rid">REQ-04</td><td class="rtext">All wetted parts 316L SS minimum</td><td class="col-narrow"><span class="chip c-src aff">R3</span></td></tr>
+              <tr><td class="rid">REQ-05</td><td class="rtext">Food-grade service; 3-A preferred</td><td class="col-narrow"><span class="chip c-src aff">R4</span></td></tr>
+              <tr><td class="rid">REQ-06</td><td class="rtext">Single mechanical seal, thermal-cycling capable</td><td class="col-narrow"><span class="chip c-src aff">R5</span><span class="chip c-src aff">RFQ note</span></td></tr>
+              <tr><td class="rid">REQ-07</td><td class="rtext">460V/3/60 premium-efficiency TEFC motor</td><td class="col-narrow"><span class="chip c-src aff">R6</span></td></tr>
+              <tr><td class="rid">REQ-08</td><td class="rtext">Hydraulic efficiency ≥ 74% at duty point</td><td class="col-narrow"><span class="chip c-src aff">R7</span></td></tr>
+              <tr><td class="rid">REQ-09</td><td class="rtext">3" suction / 2" discharge; Tri-Clamp</td><td class="col-narrow"><span class="chip c-src aff">R8</span></td></tr>
+              <tr><td class="rid">REQ-10</td><td class="rtext">Common 304 SS baseplate, adjustable feet</td><td class="col-narrow"><span class="chip c-src aff">R9</span></td></tr>
+              <tr><td class="rid">REQ-11</td><td class="rtext">Docs: curve, seal support plan, material certs</td><td class="col-narrow"><span class="chip c-src aff">R10</span></td></tr>
+              <tr><td class="rid">REQ-12</td><td class="rtext">Lead time ≤ 8 weeks ARO, FOB origin</td><td class="col-narrow"><span class="chip c-src aff">R11</span></td></tr>
+              <tr><td class="rid">REQ-13</td><td class="rtext">Address competitor seal failures</td><td class="col-narrow"><span class="chip c-src aff">RFQ note</span></td></tr>
+            </table>
+          </div>
+        </div>
+        <p class="note">A full column of blue, answering a question <b>nobody asked</b> at this moment.</p>
+      </article>
+
+      <article class="panel after">
+        <div class="panel-head">
+          <span class="panel-tag">After</span>
+          <span class="tally"><b>0</b> <span>added affordances</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="mock">
+            <table class="req">
+              <tr><th>ID</th><th>Requirement</th></tr>
+              <tr><td class="rid"><span class="quiet-src" title="Scope + R1 — hover or click to read the excerpt">REQ-01</span></td><td class="rtext">Qty 2 identical pumps, CIP supply duty</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R1 — hover or click to read the excerpt">REQ-02</span></td><td class="rtext">Duty point 220 GPM @ 165 ft TDH</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R2">REQ-03</span></td><td class="rtext">Fluids: water; 2% NaOH to 175°F</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R3">REQ-04</span></td><td class="rtext">All wetted parts 316L SS minimum</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R4">REQ-05</span></td><td class="rtext">Food-grade service; 3-A preferred</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R5 + RFQ note">REQ-06</span></td><td class="rtext">Single mechanical seal, thermal-cycling capable</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R6">REQ-07</span></td><td class="rtext">460V/3/60 premium-efficiency TEFC motor</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R7">REQ-08</span></td><td class="rtext">Hydraulic efficiency ≥ 74% at duty point</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R8">REQ-09</span></td><td class="rtext">3" suction / 2" discharge; Tri-Clamp</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R9">REQ-10</span></td><td class="rtext">Common 304 SS baseplate, adjustable feet</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R10">REQ-11</span></td><td class="rtext">Docs: curve, seal support plan, material certs</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="R11">REQ-12</span></td><td class="rtext">Lead time ≤ 8 weeks ARO, FOB origin</td></tr>
+              <tr><td class="rid"><span class="quiet-src" title="RFQ note">REQ-13</span></td><td class="rtext">Address competitor seal failures</td></tr>
+            </table>
+            <div class="legend">Every ID is dotted — hover any one to read the source excerpt it came from.</div>
+          </div>
+        </div>
+        <p class="note">Provenance stays on <b>every row</b>, one hover away, and the column is gone.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="closing">
+    <div>
+      <h3>What the three add up to</h3>
+      <p>
+        Forty counted affordances become four on the panels above. On the full screen —
+        which also carries duplicated header status, a legend, and disabled tabs — the
+        count falls from 48 to roughly 20, moving it from Strained to under par.
+      </p>
+    </div>
+    <div>
+      <h3>What none of them remove</h3>
+      <p>
+        Not one requirement, source, confidence judgment, or decision leaves the product.
+        Every fix changes where information sits in the hierarchy, not whether it exists.
+        The audit trail keeps all of it.
+      </p>
+    </div>
+    <div>
+      <h3>How to read the counts</h3>
+      <p>
+        Toggle <em>Outline what's counted</em> at the top to see each scored element marked
+        in place. Counts are per-panel, for the 13-row Meridian set; treat ±2 as noise and
+        the ratio as the signal.
+      </p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('mark-toggle').addEventListener('change', e => {
+    document.body.classList.toggle('marked', e.target.checked)
+  })
+</script>
