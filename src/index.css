@@ -25,6 +25,34 @@
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
+    /* Status + toast tokens, ported from the C1C-6422 Global Pricebook prototype (2026-10-01) —
+       see NoticeBanner.jsx and the "Toast vs inline alert" section for where these render. They
+       replace the arbitrary bg-emerald-600/bg-amber-500/etc classes the Foundations/Colors →
+       Interim Status page used to point at (colors.stories.jsx): real tokens now exist for the
+       states that page only gestured at before. `--success`/`--warning`/`--info` are the BADGE
+       family (measured against Manage Pricebooks — --success is teal, not green); `--toast-*` is
+       a SEPARATE family for the toast/banner surface (Figma, Storybook-scope node 92-1029/92-1414,
+       Tailwind's own 50/200/700 steps) — see the value comments below for why the two never merge.
+       Prototype source: src/index.css in the Pricing repo. */
+    --color-toast-info-foreground: var(--toast-info-foreground);
+    --color-toast-info-border: var(--toast-info-border);
+    --color-toast-info: var(--toast-info);
+    --color-toast-warning-foreground: var(--toast-warning-foreground);
+    --color-toast-warning-border: var(--toast-warning-border);
+    --color-toast-warning: var(--toast-warning);
+    --color-toast-error-foreground: var(--toast-error-foreground);
+    --color-toast-error-border: var(--toast-error-border);
+    --color-toast-error: var(--toast-error);
+    --color-toast-success-foreground: var(--toast-success-foreground);
+    --color-toast-success-border: var(--toast-success-border);
+    --color-toast-success: var(--toast-success);
+    --color-info-foreground: var(--info-foreground);
+    --color-info: var(--info);
+    --color-warning-strong: var(--warning-strong);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning: var(--warning);
+    --color-success-foreground: var(--success-foreground);
+    --color-success: var(--success);
     --color-destructive: var(--destructive);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
@@ -65,6 +93,41 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
+    /* Status BADGES — measured against Manage Pricebooks in the Pricing prototype, not invented
+       here. --success is teal (Active badge fill), not literal green — see the toast family below
+       for why a save-confirmation still gets a solid green instead.
+       --success #ccfbf1 teal-100; --success-foreground #0f766e teal-700 (4.86:1 AA on it — the
+       reference's teal-600 #0d9488 only clears 3.32:1 and fails).
+       --warning #fef3c7 amber-100, formalizing the raw amber-* this repo's own Interim Status page
+       used to point at; --warning-foreground #78350f amber-900 (8.15:1); --warning-strong #b45309
+       amber-700, for amber TEXT on white (a table's own Warnings column, not a badge fill) — 5.02:1.
+       --info #dbeafe blue-100 (a Scheduled-style badge fill); --info-foreground #1d4ed8 blue-700,
+       5.49:1 AA. */
+    --success: oklch(0.9527 0.0498 180.80);
+    --success-foreground: oklch(0.5109 0.0861 186.39);
+    --warning: oklch(0.9619 0.0580 95.62);
+    --warning-foreground: oklch(0.4137 0.1054 45.90);
+    --warning-strong: oklch(0.5553 0.1455 49.00);
+    --info: oklch(0.9319 0.0316 255.59);
+    --info-foreground: oklch(0.4882 0.2172 264.38);
+    /* Toast/banner surface — a SEPARATE token family from --success/--warning/--info above, on
+       purpose: those are badge fills (pale, for dark text on them); a toast or NoticeBanner is a
+       different surface with its own Figma spec (Storybook-scope node 92-1029/92-1414), Tailwind's
+       own 50/200/700 steps. Written as the exact hex Figma states rather than converted to oklch —
+       this is the one place in the theme where a value was handed over rather than measured, and
+       round-tripping #E9FFF2 through oklch drifts it to #E8FFEF, close but no longer the spec. */
+    --toast-success: #E9FFF2;              /* green-50 */
+    --toast-success-border: #90FCCA;       /* green-200 */
+    --toast-success-foreground: #15803D;   /* green-700 */
+    --toast-error: #FFF0F2;                /* red-50 */
+    --toast-error-border: #FFC4C8;         /* red-200 */
+    --toast-error-foreground: #B91C1C;     /* red-700 */
+    --toast-warning: #FFFBEB;              /* amber-50 */
+    --toast-warning-border: #FDE68A;       /* amber-200 */
+    --toast-warning-foreground: #B45309;   /* amber-700 */
+    --toast-info: #EFF6FF;                 /* blue-50 */
+    --toast-info-border: #BFDBFE;          /* blue-200 */
+    --toast-info-foreground: #1D4ED8;      /* blue-700 */
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
@@ -100,6 +163,30 @@
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
+    /* Dark mode: not independently measured — the Pricing prototype's reference screenshot is
+       light-mode only, so these invert the same relationship (deep fill, light label) the light
+       values establish above. */
+    --success: oklch(0.3861 0.0590 188.42);
+    --success-foreground: oklch(0.8549 0.1251 181.07);
+    --warning: oklch(0.2791 0.0742 45.64);
+    --warning-foreground: oklch(0.8790 0.1534 91.61);
+    --warning-strong: oklch(0.8790 0.1534 91.61);
+    --info: oklch(0.3092 0.0788 265.75);
+    --info-foreground: oklch(0.8091 0.1050 251.81);
+    /* Toasts inverted the same way — without these the light green/red/amber/blue cards would be
+       defined for one theme only and blind the other. */
+    --toast-success: oklch(0.2938 0.0698 157.14);
+    --toast-success-border: oklch(0.4180 0.1039 153.62);
+    --toast-success-foreground: oklch(0.8721 0.1503 156.48);
+    --toast-error: oklch(0.2712 0.0721 20.15);
+    --toast-error-border: oklch(0.4029 0.1265 22.85);
+    --toast-error-foreground: oklch(0.8398 0.1049 17.32);
+    --toast-warning: oklch(0.2791 0.0742 45.64);
+    --toast-warning-border: oklch(0.4137 0.1054 45.90);
+    --toast-warning-foreground: oklch(0.8790 0.1534 91.61);
+    --toast-info: oklch(0.3092 0.0788 265.75);
+    --toast-info-border: oklch(0.4085 0.1266 262.11);
+    --toast-info-foreground: oklch(0.8091 0.1050 251.81);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);

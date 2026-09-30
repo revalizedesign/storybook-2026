@@ -47,20 +47,42 @@ export const Semantic = {
   ),
 }
 
+// REAL TOKENS NOW, not arbitrary classes (2026-10-01). This used to point at bg-emerald-600/
+// bg-amber-500/bg-blue-600 — placeholder classes with no CSS variable behind them, so a dev copying
+// from here got a color with no name in the theme. The Global Pricebook prototype (C1C-6422) measured
+// and shipped the real tokens in production use for months; they're ported back here as the actual
+// --success/--warning/--info variables (badge fills) plus a SEPARATE --toast-* family (the toast/
+// NoticeBanner surface — see the Toast and Notice banner stories for where each renders).
 export const InterimStatus = {
   render: () => (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
-        Interim status colors used in patterns until success/warning tokens are distilled into the theme.
+        Status tokens, ported from the Pricing prototype (C1C-6422) where they were measured against
+        production. Two families, never merged: badge fills (pale, dark text) vs. the toast/banner
+        surface (its own Figma spec) — see each component's story for why.
       </p>
-      <Grid>
-        {[['Success', 'bg-emerald-600'], ['Warning', 'bg-amber-500'], ['Danger', 'bg-destructive'], ['Info', 'bg-blue-600']].map(([name, bg]) => (
-          <div key={name} className={cn('flex h-20 flex-col justify-end rounded-lg p-2 text-white', bg)}>
-            <div className="text-xs font-medium">{name}</div>
-            <div className="text-[10px] opacity-70">{bg}</div>
-          </div>
-        ))}
-      </Grid>
+      <div className="flex flex-col gap-2">
+        <h4 className="text-sm font-semibold">Badges — --success / --warning / --info</h4>
+        <Grid>
+          {[['Success', 'bg-success', 'text-success-foreground'], ['Warning', 'bg-warning', 'text-warning-foreground'], ['Info', 'bg-info', 'text-info-foreground'], ['Danger', 'bg-destructive', 'text-white']].map(([name, bg, fg]) => (
+            <div key={name} className={cn('flex h-20 flex-col justify-end rounded-lg p-2', bg, fg)}>
+              <div className="text-xs font-semibold">{name}</div>
+              <div className="text-[10px] opacity-70">{bg}</div>
+            </div>
+          ))}
+        </Grid>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h4 className="text-sm font-semibold">Toast / Notice banner — --toast-*</h4>
+        <Grid>
+          {[['Success', 'bg-toast-success', 'text-toast-success-foreground'], ['Info', 'bg-toast-info', 'text-toast-info-foreground'], ['Warning', 'bg-toast-warning', 'text-toast-warning-foreground'], ['Error', 'bg-toast-error', 'text-toast-error-foreground']].map(([name, bg, fg]) => (
+            <div key={name} className={cn('flex h-20 flex-col justify-end rounded-lg border p-2', bg, fg)}>
+              <div className="text-xs font-semibold">{name}</div>
+              <div className="text-[10px] opacity-70">{bg}</div>
+            </div>
+          ))}
+        </Grid>
+      </div>
     </div>
   ),
 }

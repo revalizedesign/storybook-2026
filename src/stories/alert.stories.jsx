@@ -8,6 +8,10 @@ export default {
       description: {
         component: `<a href="https://ui.shadcn.com/docs/components/base/alert">Alert - shadcn/ui</a>
 
+**Superseded by Originals/Notice banner (2026-10-01).** The "visually noisy amber" Matt flagged below is exactly what got refined: \`NoticeBanner\` composes this same idea — icon, title, description — onto the \`--toast-*\` tint palette the Toast standard locked, instead of the border+plain-text treatment below. New inline alerts should use \`NoticeBanner\`, not this primitive directly; see its story for the full anatomy and the "Toast vs inline alert" guidance.
+
+This page stays as the shadcn primitive reference (\`Alert\`/\`AlertTitle\`/\`AlertDescription\` are still real components other patterns may compose), and as a record of the feedback that drove the redesign:
+
 **Jonathan:** Red = blocking error (action failed), amber = warning (partial success). Always say what failed + why + what to do, with a retry/fix action. Never "Something went wrong" alone.
 
 **Matt:** Current implementation is serviceable and closely follows ShadCN conventions.
