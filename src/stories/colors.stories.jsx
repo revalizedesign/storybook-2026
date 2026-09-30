@@ -53,6 +53,11 @@ export const Semantic = {
 // and shipped the real tokens in production use for months; they're ported back here as the actual
 // --success/--warning/--info variables (badge fills) plus a SEPARATE --toast-* family (the toast/
 // NoticeBanner surface — see the Toast and Notice banner stories for where each renders).
+//
+// THIS IS the c1c-admin color palette page (item 3-doc, meeting follow-ups, 2026-08-10; checkpoint
+// 2026-10-01) — no separate page exists or is needed: badge unification (item 3) already shipped in
+// an earlier batch, and this export is where its palette lives in Storybook, now with the toast
+// family alongside it since both are C1C-6422/c1c-admin tokens.
 export const InterimStatus = {
   render: () => (
     <div className="flex flex-col gap-4">
