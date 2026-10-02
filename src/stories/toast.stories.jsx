@@ -63,3 +63,75 @@ export const Stacking = {
     </Button>
   ),
 }
+
+const startJob = (name, { fail = false } = {}) => {
+  const id = `export-${Date.now()}`
+  toast.loading(`Export started — ${name}`, {
+    closeButton: false,
+    description: 'This can take a few minutes.',
+    duration: Infinity,
+    id,
+  })
+  setTimeout(() => toast.loading(`Exporting ${name}…`, {
+    action: { label: 'View progress', onClick: event => event.preventDefault() },
+    closeButton: false,
+    description: 'Preparing your XLSX file.',
+    duration: Infinity,
+    id,
+  }), 2500)
+  setTimeout(() => {
+    if (fail) {
+      toast.error('Export failed — the source data is out of date', {
+        action: { label: 'View details', onClick: event => event.preventDefault() },
+        closeButton: true,
+        description: undefined,
+        duration: Infinity,
+        id,
+      })
+      return
+    }
+    toast.success(`Export ready — ${name}.xlsx`, {
+      action: { label: 'Download', onClick: event => { event.preventDefault(); toast.success('Downloaded', { action: undefined, closeButton: false, duration: 1800, id }) } },
+      closeButton: true,
+      description: undefined,
+      duration: Infinity,
+      id,
+    })
+  }, 6000)
+}
+
+export const EvolvingToast = {
+  name: 'Evolving toast (async jobs)',
+  parameters: {
+    docs: {
+      description: {
+        story: `**One toast per job, updated in place.** An async job (an export, an import, a publish) is a single toast addressed by a stable id. Every state calls \`toast.loading\`, \`toast.success\` or \`toast.error\` with the **same id**, which mutates the toast instead of stacking a second one. Sonner merges the new data into the old toast, so each call restates every field it cares about (description, action, close button) rather than relying on what the previous state left behind.
+
+\`\`\`js
+const id = \`export-\${jobId}\`
+
+toast.loading('Export started — Pricebooks', { closeButton: false, description: 'This can take a few minutes.', duration: Infinity, id })
+
+toast.loading('Exporting Pricebooks…', { action: { label: 'View progress', onClick: openJobDashboard }, closeButton: false, description: 'Preparing your XLSX file.', duration: Infinity, id })
+
+toast.success('Export ready — Pricebooks.xlsx', { action: { label: 'Download', onClick: download }, closeButton: true, description: undefined, duration: Infinity, id })
+\`\`\`
+
+Rules the pattern depends on:
+- The spinner stays indeterminate. A percentage never appears in the toast; determinate progress lives only on the Job Dashboard row.
+- Ready persists (\`duration: Infinity\`) until the file is downloaded or the toast is dismissed with the X. Dismissing loses nothing, because the dashboard still offers the file.
+- Downloading from the toast mutates it to "Downloaded" and closes it after about 1.8 seconds. Downloading from the dashboard closes the toast, so there is never a stale Download offer.
+- A failure mutates the same toast to the error skin with a link to the dashboard row that carries the full message.
+- Parallel jobs are parallel toasts, one id each, under the existing stacking limit.
+
+Implemented in the Pricing prototype at \`src/lib/export-flow.js\`.`,
+      },
+    },
+  },
+  render: () => (
+    <div className="flex flex-wrap gap-2">
+      <Button onClick={() => startJob('Pricebooks')}>Start an export</Button>
+      <Button onClick={() => startJob('Pricebooks', { fail: true })} variant="outline">Start a failing export</Button>
+    </div>
+  ),
+}
