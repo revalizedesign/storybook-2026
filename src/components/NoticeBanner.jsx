@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/Icon'
+import { SeverityDisc } from '@/components/SeverityDisc'
 import { noticeTone } from '@/lib/notice-banner'
 import { cn } from '@/lib/utils'
 
-// The persistent inline alert — icon in a tinted circle | title + at most one body line | spacer |
+// The persistent inline alert — severity disc | title + at most one body line | spacer |
 // optional right-aligned actions. Ported from the Pricing prototype (C1C-6422, Global Pricebook),
 // where it composes the same shape BannerCard already establishes (tinted icon square, flex-1 text
 // block, actions pushed right) restated on four severity tones instead of BannerCard's one neutral
@@ -54,9 +55,7 @@ export const NoticeBanner = ({ actions, body, onDismiss, title, tone = 'warning'
   const style = noticeTone[tone] ?? noticeTone.warning
   return (
     <div className={cn('relative flex items-center gap-3 rounded-lg p-3', style.box)}>
-      <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', style.circle)}>
-        <Icon name={style.icon} className="size-4" />
-      </span>
+      <SeverityDisc tone={style.disc} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('font-semibold', style.text)}>{title}</span>
         {/* ONE body line, truncated rather than wrapped — a banner that grows a second line as detail

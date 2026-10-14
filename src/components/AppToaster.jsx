@@ -1,6 +1,7 @@
 import { useSonner } from 'sonner'
 import { Toaster as BaseToaster } from '@/components/ui/sonner'
 import { Icon } from '@/components/Icon'
+import { SeverityDisc } from '@/components/SeverityDisc'
 import { TOAST_TONES, VISIBLE_TOASTS } from '@/lib/toast'
 
 // TOAST REFERENCE LOCKED (Luisa, meeting 2026-08-10): the standard is the Distributor prototype
@@ -8,20 +9,13 @@ import { TOAST_TONES, VISIBLE_TOASTS } from '@/lib/toast'
 // already matched Distributor near byte-for-byte — same tinted card, filled icon disc, bold title
 // over a quieter description, top-center. Two deltas both prototypes agreed to add on top of that
 // reference:
-//   (a) the X close button — the reference lacks one.
+//   (a) the X close button — the reference lacks one. It is on EVERY toast, including the in-progress
+//       ones of an evolving job (those use a neutral toast with a spinner icon, because sonner never
+//       draws an X on a `toast.loading`). Dismissing a toast never cancels what it reports.
 //   (b) stacking: max 4 visible, then a grouped "+N more" counter — see GroupedCounter below.
 //
 // COMPOSED, not edited: ui/sonner.jsx stays untouched; this re-skins it from outside, the same way
 // NoticeBanner composes BannerCard's shape rather than replacing it.
-const Disc = ({ icon, tone }) => (
-  <span
-    className={`flex size-5 shrink-0 items-center justify-center rounded-full ${tone}`}
-    aria-hidden="true"
-  >
-    <Icon name={icon} className="size-3" strokeWidth={3} />
-  </span>
-)
-
 // "N more" — sonner's own `visibleToasts` prop already stops rendering cards past the 4th; this is
 // the piece sonner does not provide — a pill saying how many are waiting behind them. `useSonner()`
 // is sonner's own public reactive hook onto the live queue. Muted/neutral rather than tinted to any
@@ -48,10 +42,10 @@ export function AppToaster(props) {
         visibleToasts={VISIBLE_TOASTS}
         closeButton
         icons={{
-          success: <Disc icon="Check" tone="bg-toast-success-foreground text-toast-success" />,
-          info: <Disc icon="Info" tone="bg-toast-info-foreground text-toast-info" />,
-          warning: <Disc icon="TriangleAlert" tone="bg-toast-warning-foreground text-toast-warning" />,
-          error: <Disc icon="X" tone="bg-toast-error-foreground text-toast-error" />,
+          success: <SeverityDisc tone="success" />,
+          info: <SeverityDisc tone="info" />,
+          warning: <SeverityDisc tone="warning" />,
+          error: <SeverityDisc tone="error" />,
           loading: <Icon name="Loader2" className="size-5 shrink-0 animate-spin text-muted-foreground" />,
         }}
         toastOptions={{
@@ -62,7 +56,7 @@ export function AppToaster(props) {
             // contrast bug this fixes (sonner hardcodes a grey #3f3f3f on [data-description]).
             description: '!text-current !opacity-90',
             icon: '!m-0',
-            closeButton: '!left-auto !right-0 !text-current !border-current/30 hover:!bg-current/10',
+            closeButton: '!left-auto !right-0 !translate-none !text-current !border-current/30 hover:!bg-current/10',
             ...TOAST_TONES,
           },
         }}

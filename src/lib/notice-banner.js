@@ -1,8 +1,8 @@
 // Shared tone map for NoticeBanner.jsx — split out so that file can stay component-only (fast
 // refresh requires a file to export only components).
 //
-// Icon, tint and text colour per severity. The circle is the icon's own tint, one step stronger than
-// the box, so the icon reads as a badge rather than as a loose glyph on a coloured field.
+// Tint, border and text colour per severity. The icon is the SAME SeverityDisc the Toast draws (a solid disc
+// with the glyph knocked out), so the banner and the toast read as one skin.
 //
 // FOUR SEVERITIES, SHARING THE TOAST PALETTE (item 7-ter, meeting follow-ups, 2026-09-29): reads
 // from --toast-* rather than --success/--warning/--info on purpose — those are a SEPARATE token
@@ -10,27 +10,23 @@
 // explicit that this banner shares the toast's own palette, not the badge's. See index.css.
 export const noticeTone = {
   danger: {
-    box: 'bg-toast-error',
-    circle: 'bg-toast-error-foreground/15 text-toast-error-foreground',
-    icon: 'CircleAlert',
-    text: 'text-toast-error-foreground',
+    box: 'border border-toast-error-border bg-toast-error',
+    disc: 'error',
+    text: '',
   },
   info: {
-    box: 'bg-toast-info',
-    circle: 'bg-toast-info-foreground/15 text-toast-info-foreground',
-    icon: 'Info',
-    text: 'text-toast-info-foreground',
+    box: 'border border-toast-info-border bg-toast-info',
+    disc: 'info',
+    text: '',
   },
   success: {
-    box: 'bg-toast-success',
-    circle: 'bg-toast-success-foreground/15 text-toast-success-foreground',
-    icon: 'Check',
-    text: 'text-toast-success-foreground',
+    box: 'border border-toast-success-border bg-toast-success',
+    disc: 'success',
+    text: '',
   },
   warning: {
-    box: 'bg-toast-warning',
-    circle: 'bg-toast-warning-foreground/15 text-toast-warning-foreground',
-    icon: 'TriangleAlert',
-    text: 'text-toast-warning-foreground',
+    box: 'border border-toast-warning-border bg-toast-warning',
+    disc: 'warning',
+    text: '',
   },
 }
