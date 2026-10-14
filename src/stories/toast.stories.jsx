@@ -66,12 +66,15 @@ export const Stacking = {
 
 // In-progress states are a NEUTRAL toast with a spinner icon, the same as the Pricing prototype's export flow.
 const spinner = <Icon name="Loader2" className="size-4 animate-spin" />
+// Every toast closes on its own (there is no X): PROGRESS while the job runs, longer for the outcome, which carries an action.
+const PROGRESS_TOAST_MS = 15000
+const OUTCOME_TOAST_MS = 30000
 const startJob = (name, { fail = false } = {}) => {
   const id = `export-${Date.now()}`
   toast(`Export started — ${name}`, {
     closeButton: false,
     description: 'This can take a few minutes.',
-    duration: Infinity,
+    duration: PROGRESS_TOAST_MS,
     icon: spinner,
     id,
   })
@@ -79,7 +82,7 @@ const startJob = (name, { fail = false } = {}) => {
     action: { label: 'View progress', onClick: event => event.preventDefault() },
     closeButton: false,
     description: 'Preparing your XLSX file.',
-    duration: Infinity,
+    duration: PROGRESS_TOAST_MS,
     icon: spinner,
     id,
   }), 2500)
@@ -89,7 +92,7 @@ const startJob = (name, { fail = false } = {}) => {
         action: { label: 'View details', onClick: event => event.preventDefault() },
         closeButton: false,
         description: undefined,
-        duration: Infinity,
+        duration: OUTCOME_TOAST_MS,
         id,
       })
       return
@@ -98,7 +101,7 @@ const startJob = (name, { fail = false } = {}) => {
       action: { label: 'Download', onClick: event => { event.preventDefault(); toast.success('Downloaded', { action: undefined, closeButton: false, duration: 1800, id }) } },
       closeButton: false,
       description: undefined,
-      duration: Infinity,
+      duration: OUTCOME_TOAST_MS,
       id,
     })
   }, 6000)
@@ -114,17 +117,17 @@ export const EvolvingToast = {
 \`\`\`js
 const id = \`export-\${jobId}\`
 
-toast('Export started — Pricebooks', { closeButton: false, description: 'This can take a few minutes.', duration: Infinity, icon: spinner, id })
+toast('Export started — Pricebooks', { closeButton: false, description: 'This can take a few minutes.', duration: PROGRESS_TOAST_MS, icon: spinner, id })
 
-toast('Exporting Pricebooks…', { action: { label: 'View progress', onClick: openJobDashboard }, closeButton: false, description: 'Preparing your XLSX file.', duration: Infinity, icon: spinner, id })
+toast('Exporting Pricebooks…', { action: { label: 'View progress', onClick: openJobDashboard }, closeButton: false, description: 'Preparing your XLSX file.', duration: PROGRESS_TOAST_MS, icon: spinner, id })
 
-toast.success('Export ready — Pricebooks.xlsx', { action: { label: 'Download', onClick: download }, closeButton: false, description: undefined, duration: Infinity, id })
+toast.success('Export ready — Pricebooks.xlsx', { action: { label: 'Download', onClick: download }, closeButton: false, description: undefined, duration: OUTCOME_TOAST_MS, id })
 \`\`\`
 
 Rules the pattern depends on:
 - The spinner stays indeterminate. A percentage never appears in the toast; determinate progress lives only on the Job Dashboard row.
 - **No close button in any state** (a swipe dismisses). Dismissing never cancels the job, it only hides the toast. A dismissed job keeps running, and when it reaches Ready or Failed its toast re-appears in that state with its action (early states never re-surface a dismissed toast). The dashboard row always offers the file.
-- Ready persists (\`duration: Infinity\`) until the file is downloaded or the toast is swiped away.
+- Every toast closes on its own: \`PROGRESS_TOAST_MS\` (15 s) while the job runs, \`OUTCOME_TOAST_MS\` (30 s) for Ready and Failed, which carry an action. A swipe up closes one sooner. The file and the failure message stay on the dashboard row.
 - Downloading from the toast mutates it to "Downloaded" and closes it after about 1.8 seconds. Downloading from the dashboard closes the toast, so there is never a stale Download offer.
 - A failure mutates the same toast to the error skin with a link to the dashboard row that carries the full message.
 - Parallel jobs are parallel toasts, one id each, under the existing stacking limit.
