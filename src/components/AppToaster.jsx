@@ -2,7 +2,7 @@ import { useSonner } from 'sonner'
 import { Toaster as BaseToaster } from '@/components/ui/sonner'
 import { Icon } from '@/components/Icon'
 import { SeverityDisc } from '@/components/SeverityDisc'
-import { TOAST_TONES, VISIBLE_TOASTS } from '@/lib/toast'
+import { TOAST_DURATION_MS, TOAST_TONES, VISIBLE_TOASTS } from '@/lib/toast'
 
 // TOAST REFERENCE LOCKED (Luisa, meeting 2026-08-10): the standard is the Distributor prototype
 // toast (C1C-6248). Ported here from the Pricing prototype (C1C-6422, Global Pricebook), which
@@ -39,6 +39,7 @@ export function AppToaster(props) {
       <BaseToaster
         visibleToasts={VISIBLE_TOASTS}
         closeButton={false}
+        duration={TOAST_DURATION_MS.default}
         icons={{
           success: <SeverityDisc tone="success" />,
           info: <SeverityDisc tone="info" />,

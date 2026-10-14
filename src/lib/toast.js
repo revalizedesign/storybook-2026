@@ -8,6 +8,16 @@ export const toast = sonnerToast
 // own GroupedCounter.
 export const VISIBLE_TOASTS = 4
 
+// How long each kind of toast stays on screen, in ONE table (the same one as the Pricing prototype's
+// src/lib/toast-durations.js). Toasts have NO close button: every one closes on its own, and a swipe up closes it
+// sooner. Documented per variant on the Toast story.
+export const TOAST_DURATION_MS = {
+  default: 4000, // Success, Info, Warning, Error confirmations
+  exportDownloaded: 1800, // the brief "Downloaded" confirmation
+  exportOutcome: 30000, // Export ready / Export failed, which carry an action
+  exportProgress: 15000, // Export started / Exporting
+}
+
 // Per-severity fill/text/border, from the SAME --toast-* token family NoticeBanner reads — the whole
 // point of locking both onto one palette (item 7-ter).
 export const TOAST_TONES = {

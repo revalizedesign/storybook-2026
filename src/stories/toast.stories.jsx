@@ -1,7 +1,7 @@
 import { AppToaster } from '@/components/AppToaster'
 import { Icon } from '@/components/Icon'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/lib/toast'
+import { toast, TOAST_DURATION_MS } from '@/lib/toast'
 
 // TOAST — floating, transient. See the Notice banner story for the full "Toast vs NoticeBanner"
 // comparison table; this page is the reference implementation the meeting locked (Distributor
@@ -15,7 +15,18 @@ export default {
         component: `**Reference implementation: Distributor prototype (C1C-6248).** Composed from ui/sonner.jsx (untouched) via AppToaster, which re-skins sonner's default neutral popover card into one tinted card per severity — filled icon disc, bold title, quieter description below it, top-center, always. Shares the exact --toast-* tokens the Notice banner uses, so choosing between the two is a question of behaviour (transient vs persistent), never of colour.
 
 One delta over the locked reference, agreed 2026-08-10:
-- **Stacking** — max 4 cards visible at once, then a "+N more" counter appears above the stack.`,
+- **Stacking** — max 4 cards visible at once, then a "+N more" counter appears above the stack.
+
+**No close button, on any toast** (Jonathan, 2026-10-14). Every toast closes on its own, and a swipe up closes it sooner. A toast that has gone stays gone; a missed one loses nothing, because the thing it reports lives elsewhere (for an export, the Job Dashboard row).
+
+**Durations per variant**
+
+| Variant | Stays | Notes |
+|---|---|---|
+| Success, Info, Warning, Error | 4 s | one default for all four severities (Sonner's own) |
+| Export started / Exporting | 15 s | longer than the slowest job, which runs about 10 s |
+| Export ready / Export failed | 30 s | they carry an action (Download, View details) |
+| Downloaded | 1.8 s | the brief confirmation, then it closes |`,
       },
     },
   },
@@ -66,9 +77,9 @@ export const Stacking = {
 
 // In-progress states are a NEUTRAL toast with a spinner icon, the same as the Pricing prototype's export flow.
 const spinner = <Icon name="Loader2" className="size-4 animate-spin" />
-// Every toast closes on its own (there is no X): PROGRESS while the job runs, longer for the outcome, which carries an action.
-const PROGRESS_TOAST_MS = 15000
-const OUTCOME_TOAST_MS = 30000
+// Every toast closes on its own (there is no X); the durations are the table in lib/toast.js.
+const PROGRESS_TOAST_MS = TOAST_DURATION_MS.exportProgress
+const OUTCOME_TOAST_MS = TOAST_DURATION_MS.exportOutcome
 const startJob = (name, { fail = false } = {}) => {
   const id = `export-${Date.now()}`
   toast(`Export started — ${name}`, {
@@ -98,7 +109,7 @@ const startJob = (name, { fail = false } = {}) => {
       return
     }
     toast.success(`Export ready — ${name}.xlsx`, {
-      action: { label: 'Download', onClick: event => { event.preventDefault(); toast.success('Downloaded', { action: undefined, closeButton: false, duration: 1800, id }) } },
+      action: { label: 'Download', onClick: event => { event.preventDefault(); toast.success('Downloaded', { action: undefined, closeButton: false, duration: TOAST_DURATION_MS.exportDownloaded, id }) } },
       closeButton: false,
       description: undefined,
       duration: OUTCOME_TOAST_MS,
@@ -126,8 +137,8 @@ toast.success('Export ready — Pricebooks.xlsx', { action: { label: 'Download',
 
 Rules the pattern depends on:
 - The spinner stays indeterminate. A percentage never appears in the toast; determinate progress lives only on the Job Dashboard row.
-- **No close button in any state** (a swipe dismisses). Dismissing never cancels the job, it only hides the toast. A dismissed job keeps running, and when it reaches Ready or Failed its toast re-appears in that state with its action (early states never re-surface a dismissed toast). The dashboard row always offers the file.
-- Every toast closes on its own: \`PROGRESS_TOAST_MS\` (15 s) while the job runs, \`OUTCOME_TOAST_MS\` (30 s) for Ready and Failed, which carry an action. A swipe up closes one sooner. The file and the failure message stay on the dashboard row.
+- **No close button in any state.** A toast that has gone (timed out or swiped away) stays gone; nothing resurrects it at Ready or Failed, and closing one never affects the job. The Job Dashboard row is the recovery path (Download, View details), and the sidebar keeps an ambient cue while a finished export still awaits its download.
+- Every toast closes on its own: \`PROGRESS_TOAST_MS\` (15 s) while the job runs, \`OUTCOME_TOAST_MS\` (30 s) for Ready and Failed, which carry an action; see the durations table above. A swipe up closes one sooner.
 - Downloading from the toast mutates it to "Downloaded" and closes it after about 1.8 seconds. Downloading from the dashboard closes the toast, so there is never a stale Download offer.
 - A failure mutates the same toast to the error skin with a link to the dashboard row that carries the full message.
 - Parallel jobs are parallel toasts, one id each, under the existing stacking limit.
