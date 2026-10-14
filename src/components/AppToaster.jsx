@@ -7,11 +7,9 @@ import { TOAST_TONES, VISIBLE_TOASTS } from '@/lib/toast'
 // TOAST REFERENCE LOCKED (Luisa, meeting 2026-08-10): the standard is the Distributor prototype
 // toast (C1C-6248). Ported here from the Pricing prototype (C1C-6422, Global Pricebook), which
 // already matched Distributor near byte-for-byte — same tinted card, filled icon disc, bold title
-// over a quieter description, top-center. Two deltas both prototypes agreed to add on top of that
-// reference:
-//   (a) the X close button — the reference lacks one. It is on EVERY toast, including the in-progress
-//       ones of an evolving job (those use a neutral toast with a spinner icon, because sonner never
-//       draws an X on a `toast.loading`). Dismissing a toast never cancels what it reports.
+// over a quieter description, top-center. Deltas this app adds on top of that reference:
+//   (a) NO close button on any toast (Jonathan, 2026-10-14; the 2026-08-10 meeting asked for an X, and it was
+//       dropped). A toast leaves by its own duration or by swiping; dismissing never cancels what it reports.
 //   (b) stacking: max 4 visible, then a grouped "+N more" counter — see GroupedCounter below.
 //
 // COMPOSED, not edited: ui/sonner.jsx stays untouched; this re-skins it from outside, the same way
@@ -40,7 +38,7 @@ export function AppToaster(props) {
       <GroupedCounter />
       <BaseToaster
         visibleToasts={VISIBLE_TOASTS}
-        closeButton
+        closeButton={false}
         icons={{
           success: <SeverityDisc tone="success" />,
           info: <SeverityDisc tone="info" />,
@@ -56,7 +54,6 @@ export function AppToaster(props) {
             // contrast bug this fixes (sonner hardcodes a grey #3f3f3f on [data-description]).
             description: '!text-current !opacity-90',
             icon: '!m-0',
-            closeButton: '!left-auto !right-0 !translate-none !text-current !border-current/30 hover:!bg-current/10',
             ...TOAST_TONES,
           },
         }}

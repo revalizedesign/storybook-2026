@@ -48,7 +48,7 @@ export const NoticeAction = ({ children, className, onClick, rank = 'primary', t
 // carry the rest, rather than growing a list inside the banner itself.
 //
 // `onDismiss`, optional: renders an X in the same tone as the icon, top-right, when the caller wants
-// this banner to be closable. Toasts always have a close affordance; a NoticeBanner only gets one
+// this banner to be closable. Toasts have no close button (they auto-dismiss); a NoticeBanner only gets one
 // when the caller explicitly asks — most of the ones in this system state a condition that stays
 // true until the underlying data changes, and hiding the banner does not fix that condition.
 export const NoticeBanner = ({ actions, body, onDismiss, title, tone = 'warning' }) => {

@@ -14,7 +14,7 @@ export default {
 | Placement | Floating, fixed position | In-flow — pushes the content around it |
 | Lifetime | Transient — auto-dismisses | Persistent — no auto-dismiss |
 | Use for | Confirming an event that already happened ("Currency saved") | Stating a condition that needs attention or an action, until it's resolved |
-| Dismiss | Always closable (X + auto-dismiss) | Closable only if the caller passes \`onDismiss\` |
+| Dismiss | Auto-dismisses (swipe to dismiss sooner); never has an X | Closable only if the caller passes \`onDismiss\` |
 | Actions | Never | Optional — one action slot, right-aligned |
 
 Reference implementations: **Toast** — the Distributor prototype (C1C-6248), see the Toast story. **NoticeBanner actions** — the Global Pricebook prototype (C1C-6422), where \`NoticeAction\` composes the same \`outline\`/\`link\` button pair every dialog and page header already uses, rather than inventing a third button style.
